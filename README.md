@@ -1,21 +1,23 @@
-# System Prompts Chatbot
+# Gemini Chatbot with Memory
 
-My first Gemini chatbot with a system instruction. The system instruction is a set of rules sent along with every request, separate from the conversation. In this bot it asks Gemini to be neutral, honest and supportive, and not to lecture.
+A terminal chatbot that remembers you between runs. Every message and reply is saved to a JSON file, and when the bot starts again it loads the last 5 exchanges back into the conversation.
 
-I made this to see how much one paragraph of instructions can change the way a model talks.
+It grew out of my [System-Prompts-Chatbot](https://github.com/A71TH3G04T/System-Prompts-Chatbot): still a Gemini chat with a system instruction, now with memory.
 
-## What it does
+## How the memory works
 
-- Loads your API key from a `.env` file
-- Gives Gemini a system instruction that sets its personality
-- Remembers the last 5 exchanges by saving them to `chat_history.json`
-- Keeps chatting until you type `exit`
-- If a request fails, it prints a "server busy" message instead of crashing
+The Gemini API doesn't remember anything between requests, so the bot does the remembering itself:
+
+1. After every reply, the exchange is added to `chat_history.json`. The file is created on the first run.
+2. When the bot starts, it reads the file and turns the last 5 exchanges into Gemini messages, as `user` and `model` turns.
+3. Those messages are passed in as `history` when the chat is created, so Gemini starts already knowing them.
+
+If the file is missing or broken, the bot starts with an empty history instead of crashing.
 
 ## Run it yourself
 
 ```
-pip install google-genai python-dotenv
+pip install -r requirements.txt
 ```
 
 Create a `.env` file in the same folder:
@@ -30,12 +32,16 @@ Then:
 python Chat.py
 ```
 
-Try changing the system instruction and asking the same question again. That's the fastest way to see what it does.
+Tell it your name, type `exit`, run it again and ask what your name is.
 
-## Honest note
+`chat_history.json` holds your real conversations, so it's listed in `.gitignore` and never uploaded.
 
-This is an early version, written before I understood how history should be passed in. It replays old messages by sending them to Gemini again and ignoring the answers, which wastes API calls.
+## How it grew
 
-I fixed that later by turning the whole thing into a class. The cleaner version is here: [OBJECT-ORIENTED-AI-ENGINEERING](https://github.com/A71TH3G04T/OBJECT-ORIENTED-AI-ENGINEERING)
+The first version replayed old messages by sending them to Gemini again and throwing away the answers. That wasted API calls and didn't restore anything. Passing the saved exchanges in as `history` fixed it.
 
-I'm keeping this one up because it shows where I started.
+After this, I rebuilt the same memory as a reusable class: [OBJECT-ORIENTED-AI-ENGINEERING](https://github.com/A71TH3G04T/OBJECT-ORIENTED-AI-ENGINEERING)
+
+## Built with
+
+Python, `google-genai` and `python-dotenv`.

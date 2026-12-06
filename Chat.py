@@ -27,16 +27,23 @@ Do not act like a teacher, principal, parent, or disciplinarian.
 Do not assign homework, mention classrooms, scold the user, or use insults.
 Use a neutral, supportive conversational tone unless the user requests a different style."""
 
+# BUILD THE PAST CONVERSATION so the AI remembers earlier sessions
+past = []
+for entry in history[-5:]:
+    user_msg = entry.get("User")
+    ai_msg = entry.get("Ai")
+    if not user_msg or not ai_msg:
+        continue
+    past.append(types.Content(role="user", parts=[types.Part(text=user_msg)]))
+    past.append(types.Content(role="model", parts=[types.Part(text=ai_msg)]))
+
 chat = client.chats.create(
     model="gemini-3.6-flash",
     config=types.GenerateContentConfig(
         system_instruction=system_instruction
-    )
+    ),
+    history=past
 )
-
-# REPLAY OLD MESSAGES so the AI actually remembers past sessions
-for entry in history[-5]:
-    chat.send_message(entry["User"])
 
 print(f"RUNNING: {os.path.abspath(__file__)}")
 print("SYSTEM INSTRUCTIONS LOADED")
